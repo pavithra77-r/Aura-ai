@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraAI — Intelligent Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-orb"></div>
+          <span class="logo-text">AuraAI</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">☰</button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Conversation
+      </button>
+
+      <div class="chat-history" id="chatHistory">
+        <p class="history-label">Recent</p>
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="model-badge">
+          <span class="model-dot"></span>
+          Gemini 2.5 Flash
+        </div>
+        <p class="powered-by">Powered by Google Gemini</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="top-bar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        <div class="header-title">
+          <span id="currentChatTitle">New Conversation</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="clearBtn" title="Clear conversation">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Area -->
+      <div class="chat-area" id="chatArea">
+        <!-- Welcome State -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-orb-wrapper">
+            <div class="welcome-orb"></div>
+          </div>
+          <h1 class="welcome-title">Hello, I'm <span class="gradient-text">AuraAI</span></h1>
+          <p class="welcome-subtitle">Your intelligent assistant powered by Google Gemini. Ask me anything, share an image, or explore ideas together.</p>
+          <div class="suggestion-grid">
+            <button class="suggestion-card" onclick="useSuggestion('Explain quantum computing in simple terms')">
+              <span class="suggestion-icon">🔬</span>
+              <span>Explain quantum computing</span>
+            </button>
+            <button class="suggestion-card" onclick="useSuggestion('Write a Python function to parse JSON from an API response')">
+              <span class="suggestion-icon">💻</span>
+              <span>Write a Python function</span>
+            </button>
+            <button class="suggestion-card" onclick="useSuggestion('What are 5 creative business ideas for 2026?')">
+              <span class="suggestion-icon">💡</span>
+              <span>Creative business ideas</span>
+            </button>
+            <button class="suggestion-card" onclick="useSuggestion('Help me write a professional email to follow up on a job application')">
+              <span class="suggestion-icon">✉️</span>
+              <span>Write a professional email</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="messages-wrapper" id="messagesWrapper" style="display:none">
+          <div class="messages" id="messages"></div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-section">
+        <!-- Image Preview -->
+        <div class="image-preview-area" id="imagePreviewArea" style="display:none">
+          <div class="image-preview-wrapper">
+            <img id="imagePreview" src="" alt="Uploaded image" />
+            <button class="remove-image-btn" id="removeImageBtn">✕</button>
+          </div>
+        </div>
+
+        <div class="input-container">
+          <div class="input-box">
+            <textarea
+              id="userInput"
+              placeholder="Ask AuraAI anything..."
+              rows="1"
+              maxlength="10000"
+            ></textarea>
+            <div class="input-actions">
+              <label class="icon-btn image-upload-btn" title="Upload image" for="imageInput">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <input type="file" id="imageInput" accept="image/*" style="display:none" />
+              </label>
+              <button class="icon-btn mic-btn" id="micBtn" title="Voice input">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="send-btn" id="sendBtn" title="Send message">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="input-hint">AuraAI can make mistakes. Verify important information.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
